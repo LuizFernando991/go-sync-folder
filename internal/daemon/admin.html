@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sync Drive</title>
+    <meta http-equiv="content-language" content="en" />
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --surface: #fff;
+        --border: #dde2e8;
+        --text: #17202a;
+        --muted: #5a6472;
+        --accent: #1769aa;
+        --accent-bg: #e8f1fb;
+        --danger: #c03535;
+        --ok: #167449;
+        --warn: #9a6500;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 20px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      h1 {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .statusbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .status.warn {
+        color: var(--warn);
+      }
+      .status.error {
+        color: var(--danger);
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .panel-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 16px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr 1.4fr 1fr;
+        gap: 10px;
+        align-items: end;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      input,
+      select {
+        font: inherit;
+        font-size: 14px;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--text);
+        width: 100%;
+      }
+      input:focus,
+      select:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+        border-color: var(--accent);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        border: 0;
+        border-radius: 6px;
+        padding: 9px 16px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.secondary {
+        background: #eef2f6;
+        color: var(--text);
+      }
+      button.danger {
+        background: var(--danger);
+      }
+      button.sm {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .folders {
+        display: grid;
+        gap: 12px;
+      }
+      .folder {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        background: #fafbfc;
+      }
+      .folder-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        justify-content: space-between;
+      }
+      .folder-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--accent-bg);
+        color: var(--accent);
+      }
+      .badge.push {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .badge.pull {
+        background: #fff3e0;
+        color: #e65100;
+      }
+      .empty {
+        border: 1px dashed var(--border);
+        border-radius: 8px;
+        padding: 24px;
+        color: var(--muted);
+        text-align: center;
+        font-size: 14px;
+      }
+      .muted {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      details summary {
+        font-size: 13px;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 4px 0;
+        user-select: none;
+        list-style: none;
+      }
+      details summary::before {
+        content: "+ ";
+      }
+      details[open] summary::before {
+        content: "- ";
+      }
+      details[open] summary {
+        margin-bottom: 14px;
+      }
+      .check-label {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        text-transform: none;
+        letter-spacing: 0;
+        cursor: pointer;
+      }
+      .check-label input[type="checkbox"] {
+        width: auto;
+        accent-color: var(--accent);
+      }
+      .sync-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        border-radius: 6px;
+        padding: 3px 8px;
+        background: #f4f6f8;
+      }
+      .sync-status .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .sync-status.ok .dot {
+        background: var(--ok);
+      }
+      .sync-status.syncing .dot {
+        background: var(--accent);
+        animation: pulse 1s infinite;
+      }
+      .sync-status.warn .dot {
+        background: var(--warn);
+      }
+      .sync-status.error .dot {
+        background: var(--danger);
+      }
+      .sync-status.idle .dot {
+        background: #bcc5ce;
+      }
+      .sync-hint {
+        font-size: 12px;
+        color: var(--warn);
+        margin-top: 6px;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      @media (max-width: 780px) {
+        .grid-2,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 16px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Sync Drive</h1>
+          <div class="subtitle">Local daemon interface</div>
+        </div>
+        <div class="row">
+          <button id="syncBtn" onclick="syncNow()">Sync now</button>
+          <button id="pushAllBtn" class="secondary" onclick="pushAll()">
+            Push all to server
+          </button>
+          <button id="reloadBtn" class="secondary" onclick="loadConfig()">
+            Reload
+          </button>
+        </div>
+      </header>
+
+      <div class="statusbar">
+        <span id="status" class="status">Ready</span>
+        <span id="savedAt" class="muted"></span>
+      </div>
+
+      <section class="panel">
+        <p class="panel-title">Connection</p>
+        <div class="grid-2">
+          <label
+            >Server<input id="server_url" placeholder="http://localhost:8080"
+          /></label>
+          <label
+            >Token<input id="token" type="password" placeholder="Bearer token"
+          /></label>
+          <label
+            >Sync interval
+            <select id="interval">
+              <option value="10s">10 seconds</option>
+              <option value="30s">30 seconds</option>
+              <option value="1m">1 minute</option>
+              <option value="5m">5 minutes</option>
+              <option value="15m">15 minutes</option>
+              <option value="30m">30 minutes</option>
+              <option value="1h">1 hour</option>
+            </select>
+          </label>
+          <label
+            >File debounce
+            <select id="debounce">
+              <option value="200ms">200 ms</option>
+              <option value="500ms">500 ms</option>
+              <option value="800ms">800 ms</option>
+              <option value="1s">1 second</option>
+              <option value="2s">2 seconds</option>
+              <option value="5s">5 seconds</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div
+          class="row"
+          style="justify-content: space-between; margin-bottom: 14px"
+        >
+          <p class="panel-title" style="margin: 0">Folders</p>
+          <button id="addBtn" class="secondary sm" onclick="addFolder()">
+            + Add folder
+          </button>
+        </div>
+        <div id="folders" class="folders"></div>
+      </section>
+
+      <div class="row" style="margin-top: 4px">
+        <button id="saveBtn" onclick="saveConfig()">Save changes</button>
+        <span id="dirtyHint" class="muted"></span>
+      </div>
+    </main>
+    <script>
+      let cfg = {{ marshal . }};
+      let dirty = false;
+
+      const MODES = [
+        ['two_way','Two-way'],
+        ['push','Push only'],
+        ['pull','Pull only']
+      ];
+
+      function modeLabel(mode){
+        const m = MODES.find(m => m[0]===mode);
+        return m ? m[1] : 'Two-way';
+      }
+
+      function modeClass(mode){
+        if(mode==='push') return 'push';
+        if(mode==='pull') return 'pull';
+        return '';
+      }
+
+      function esc(s){
+        return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+      }
+
+      function setSelectValue(id, value){
+        const el = document.getElementById(id);
+        el.value = value;
+        if(el.value !== value){
+          const opt = document.createElement('option');
+          opt.value = value; opt.textContent = value;
+          el.prepend(opt);
+          el.value = value;
+        }
+      }
+
+      function folderTemplate(f, i){
+        const modeOpts = MODES.map(([v,l]) => '<option value="'+v+'"'+(v===(f.mode||'two_way')?' selected':'')+'>'+l+'</option>').join('');
+        const title = esc(f.name || f.remote_path || 'Folder '+(i+1));
+        const mc = modeClass(f.mode||'two_way');
+        const checked = f.enabled!==false ? ' checked' : '';
+        return '<div class="folder" id="folder-'+i+'">'
+          +'<div class="folder-head"><span class="folder-title">'+title+'</span>'
+          +'<div style="display:flex;gap:6px;align-items:center">'
+          +'<span class="sync-status idle" id="fstatus-'+i+'"><span class="dot"></span><span id="fstatus-text-'+i+'">Not synced</span></span>'
+          +'<span class="badge '+mc+'" id="badge-'+i+'">'+modeLabel(f.mode||'two_way')+'</span>'
+          +'</div></div>'
+          +'<div id="fhint-'+i+'"></div>'
+          +'<div class="grid-4">'
+          +'<label>Name<input data-k="name" data-i="'+i+'" value="'+esc(f.name||'')+'"></label>'
+          +'<label>Local folder<input data-k="local_path" data-i="'+i+'" value="'+esc(f.local_path||'')+'"></label>'
+          +'<label>Remote folder<input data-k="remote_path" data-i="'+i+'" value="'+esc(f.remote_path||'')+'"></label>'
+          +'<label>Mode<select data-k="mode" data-i="'+i+'" onchange="updateBadge('+i+',this.value)">'+modeOpts+'</select></label>'
+          +'</div>'
+          +'<div class="row" style="margin-top:12px;justify-content:space-between">'
+          +'<label class="check-label"><input type="checkbox" data-k="enabled" data-i="'+i+'"'+checked+'> Active</label>'
+          +'<button class="danger sm" onclick="removeFolder('+i+')">Remove</button>'
+          +'</div>'
+          +'</div>';
+      }
+
+      function updateBadge(i, mode){
+        const badge = document.getElementById('badge-'+i);
+        if(!badge) return;
+        badge.textContent = modeLabel(mode);
+        badge.className = 'badge '+modeClass(mode);
+      }
+
+      function render(){
+        server_url.value = cfg.server_url||'';
+        token.value = cfg.token||'';
+        setSelectValue('interval', cfg.interval||'30s');
+        setSelectValue('debounce', cfg.debounce||'800ms');
+        folders.innerHTML = (cfg.folders||[]).length
+          ? cfg.folders.map(folderTemplate).join('')
+          : '<div class="empty">No folders configured.</div>';
+        bindDirtyTracking();
+        setDirty(dirty);
+      }
+
+      function collect(){
+        cfg.server_url = server_url.value;
+        cfg.token = token.value;
+        cfg.interval = interval.value;
+        cfg.debounce = debounce.value;
+        document.querySelectorAll('[data-i]').forEach(el=>{
+          const i = Number(el.dataset.i), k = el.dataset.k;
+          cfg.folders[i][k] = k==='enabled' ? (el.type==='checkbox' ? el.checked : el.value==='true') : el.value;
+        });
+      }
+
+      function setStatus(text, type){
+        status.textContent = text;
+        status.className = 'status '+(type||'');
+      }
+
+      function setBusy(button, busy, text){
+        if(!button) return;
+        if(busy){ button.dataset.label=button.textContent; button.textContent=text; button.disabled=true; return; }
+        button.textContent = button.dataset.label||button.textContent;
+        button.disabled = false;
+      }
+
+      function setDirty(value){
+        dirty = value;
+        dirtyHint.textContent = dirty ? 'Unsaved changes' : '';
+        if(dirty) setStatus('Unsaved changes', 'warn');
+      }
+
+      function bindDirtyTracking(){
+        document.querySelectorAll('input,select').forEach(el=>{
+          el.oninput = ()=>setDirty(true);
+          el.onchange = ()=>setDirty(true);
+        });
+      }
+
+      function addFolder(){
+        collect();
+        cfg.folders = cfg.folders||[];
+        cfg.folders.push({name:'',local_path:'',remote_path:'',mode:'two_way',enabled:true});
+        setDirty(true); render();
+      }
+
+      function removeFolder(i){
+        collect(); cfg.folders.splice(i,1); setDirty(true); render();
+      }
+
+      async function loadConfig(){
+        setBusy(reloadBtn,true,'Reloading...');
+        try{
+          const r = await fetch('/api/config');
+          if(!r.ok) throw new Error(await r.text());
+          cfg = await r.json(); dirty = false; render();
+          setStatus('Configuration reloaded','ok');
+        }catch(e){ setStatus('Failed to reload: '+e.message,'error');
+        }finally{ setBusy(reloadBtn,false); }
+      }
+
+      async function saveConfig(){
+        collect();
+        setBusy(saveBtn,true,'Saving...');
+        setStatus('Saving...','');
+        try{
+          const r = await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)});
+          if(!r.ok) throw new Error(await r.text());
+          cfg = await r.json(); dirty = false; render();
+          savedAt.textContent = 'Saved at '+new Date().toLocaleTimeString();
+          setStatus('Configuration saved. Daemon reloaded.','ok');
+        }catch(e){ setStatus('Failed to save: '+e.message,'error');
+        }finally{ setBusy(saveBtn,false); }
+      }
+
+      async function pushAll(){
+        if(!confirm('This will reset the local sync state and upload all local files to the server.\n\nUse this when switching to a new server that has no files yet.\n\nContinue?')) return;
+        setBusy(pushAllBtn,true,'Uploading...');
+        try{
+          const r = await fetch('/api/push-all',{method:'POST'});
+          if(!r.ok) throw new Error(await r.text());
+          setStatus('State reset. Uploading all files to server...','ok');
+          fastPollStatus(6000);
+        }catch(e){ setStatus('Push all failed: '+e.message,'error');
+        }finally{ setBusy(pushAllBtn,false); }
+      }
+
+      async function syncNow(){
+        setBusy(syncBtn,true,'Requesting...');
+        try{
+          const r = await fetch('/api/sync',{method:'POST'});
+          if(!r.ok) throw new Error(await r.text());
+          setStatus('Sync requested.','ok');
+        }catch(e){ setStatus('Sync failed: '+e.message,'error');
+        }finally{ setBusy(syncBtn,false); }
+      }
+
+      function timeAgo(iso){
+        if(!iso) return '';
+        const d = new Date(iso), now = Date.now(), diff = Math.floor((now - d)/1000);
+        if(diff < 5) return 'just now';
+        if(diff < 60) return diff+'s ago';
+        if(diff < 3600) return Math.floor(diff/60)+'m ago';
+        return Math.floor(diff/3600)+'h ago';
+      }
+
+      function applyStatuses(statuses){
+        (statuses||[]).forEach((entry, i) => {
+          const s = entry.status;
+          const el = document.getElementById('fstatus-'+i);
+          const txt = document.getElementById('fstatus-text-'+i);
+          const hint = document.getElementById('fhint-'+i);
+          if(!el || !txt) return;
+
+          if(s.pending > 0){
+            el.className = 'sync-status syncing';
+            txt.textContent = 'Syncing ('+s.pending+' file'+(s.pending!==1?'s':'')+')';
+            if(hint) hint.innerHTML = '';
+          } else if(s.error === 'manifest missing'){
+            el.className = 'sync-status warn';
+            txt.textContent = 'Server empty';
+            if(hint) hint.innerHTML = '<div class="sync-hint">Server has no files yet. Use <strong>Push all to server</strong> to upload.</div>';
+          } else if(s.error){
+            el.className = 'sync-status error';
+            txt.textContent = 'Error';
+            if(hint) hint.innerHTML = '<div class="sync-hint" style="color:var(--danger)">'+esc(s.error)+'</div>';
+          } else if(s.last_sync){
+            el.className = 'sync-status ok';
+            txt.textContent = 'Synced '+timeAgo(s.last_sync);
+            if(hint) hint.innerHTML = '';
+          } else {
+            el.className = 'sync-status idle';
+            txt.textContent = 'Not synced';
+            if(hint) hint.innerHTML = '';
+          }
+        });
+      }
+
+      let fastPollUntil = 0;
+
+      async function pollStatus(){
+        try{
+          const r = await fetch('/api/status');
+          if(r.ok) applyStatuses(await r.json());
+        }catch(_){}
+        const fast = Date.now() < fastPollUntil;
+        setTimeout(pollStatus, fast ? 500 : 4000);
+      }
+
+      function fastPollStatus(durationMs){
+        fastPollUntil = Date.now() + durationMs;
+      }
+
+      render();
+      pollStatus();
+    </script>
+  </body>
+</html>

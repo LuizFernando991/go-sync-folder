@@ -1,0 +1,35 @@
+# Compiled binaries (produced by `go build ./cmd/...`)
+/syncdrive-server
+/syncdrive-daemon
+/syncdrive-client
+*-linux
+*.exe
+
+# Go test / build artifacts
+*.test
+*.out
+coverage.*
+/dist/
+/bin/
+
+# Local environment & secrets — never commit these
+.env
+*.key
+*.pem
+*.crt
+
+# Server file store and any local sync data
+/syncdrive-data/
+/server-data/
+/data/
+
+# Per-folder sync state written by the client
+.syncdrive/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
